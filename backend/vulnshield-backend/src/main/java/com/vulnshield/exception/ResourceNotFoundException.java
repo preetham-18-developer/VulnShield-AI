@@ -1,4 +1,11 @@
 package com.vulnshield.exception;
 
-public class ResourceNotFoundException {
+/**
+ * Indicates that a requested VulnShield resource does not exist.
+ */
+public class ResourceNotFoundException extends RuntimeException {
+
+    public ResourceNotFoundException(String message) {
+        super(message);
+    }
 }
