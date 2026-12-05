@@ -111,18 +111,34 @@ public class ServiceNowClient {
         }
     }
 
-    private void validateConnection(
-            String baseUrl, String username, String password, String tableName) {
-        if (baseUrl == null || baseUrl.isBlank()) {
-            throw new IllegalArgumentException("ServiceNow base URL is required.");
-        }
-        if (username == null || username.isBlank() || password == null || password.isBlank()) {
-            throw new IllegalArgumentException("ServiceNow credentials are required.");
-        }
-        if (!tableName.matches("[A-Za-z0-9_]+")) {
-            throw new IllegalArgumentException("Invalid ServiceNow table name.");
-        }
+   private void validateConnection(
+        String baseUrl,
+        String username,
+        String password,
+        String tableName) {
+
+    if (baseUrl == null || baseUrl.isBlank()) {
+        throw new IllegalArgumentException(
+                "ServiceNow base URL is required.");
     }
+
+    if (!baseUrl.startsWith("https://")) {
+        throw new IllegalArgumentException(
+                "ServiceNow URL must use HTTPS.");
+    }
+
+    if (username == null || username.isBlank()
+            || password == null || password.isBlank()) {
+        throw new IllegalArgumentException(
+                "ServiceNow credentials are required.");
+    }
+
+    if (tableName == null ||
+            !tableName.matches("[A-Za-z0-9_]+")) {
+        throw new IllegalArgumentException(
+                "Invalid ServiceNow table name.");
+    }
+}
 
     private URI tableUri(String baseUrl, String tableName) {
         String normalized = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
@@ -144,23 +160,32 @@ public class ServiceNowClient {
         return value;
     }
 
-    private ServiceNowRecordResponse fromResponse(Map<String, Object> response) {
-        if (response == null) {
-            throw new ExternalApiException("ServiceNow returned an empty response.");
-        }
-        Object result = response.get("result");
-        if (!(result instanceof Map<?, ?> resultMap)) {
-            throw new ExternalApiException("ServiceNow returned a malformed response.");
-        }
-        Object sysId = resultMap.get("sys_id");
-        return new ServiceNowRecordResponse(
-                sysId instanceof String value ? value : null,
-                Map.copyOf(resultMap.entrySet().stream()
-                        .collect(java.util.stream.Collectors.toMap(
-                                entry -> String.valueOf(entry.getKey()),
-                                Map.Entry::getValue))));
+    private ServiceNowRecordResponse fromResponse(
+        Map<String, Object> response) {
+
+    if (response == null) {
+        throw new ExternalApiException(
+                "ServiceNow returned an empty response.");
     }
 
+    Object result = response.get("result");
+
+    if (!(result instanceof Map<?, ?> resultMap)) {
+        throw new ExternalApiException(
+                "ServiceNow returned a malformed response.");
+    }
+
+    Object sysId = resultMap.get("sys_id");
+
+    Map<String, Object> fields = new java.util.LinkedHashMap<>();
+
+    resultMap.forEach((key, value) ->
+            fields.put(String.valueOf(key), value));
+
+    return new ServiceNowRecordResponse(
+            sysId instanceof String value ? value : null,
+            java.util.Collections.unmodifiableMap(fields));
+}
     /**
      * Safe subset of a ServiceNow record response.
      */
