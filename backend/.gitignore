@@ -1,1 +1,17 @@
 /.metadata/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build files
+target/
+build/
+
+# IDE files
+.idea/
+.vscode/
+
+# Logs
+*.log
