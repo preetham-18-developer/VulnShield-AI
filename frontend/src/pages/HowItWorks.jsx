@@ -30,8 +30,8 @@ const steps = [
     to: '/findings',
     destination: 'Open Findings',
     what: 'Review vulnerability matches associated with affected assets.',
-    how: 'Search findings by CVE, product, or asset, and filter by confirmed or potential match.',
-    result: 'The findings list shows available asset and product details, match confidence, and status. This page displays backend-provided findings; it does not start matching.',
+    how: 'Review findings by CVE, product, asset, match confidence, or status. Run matching to call the backend CPE-matching operation.',
+    result: 'The list shows backend-provided asset and vulnerability details. Matching depends on available asset and vulnerability records.',
   },
   {
     title: 'Assess Risk',
@@ -39,8 +39,8 @@ const steps = [
     to: '/risk',
     destination: 'Open Risk Analysis',
     what: 'Understand a finding’s score, priority, and contributing factors.',
-    how: 'Open Risk Analysis to request a calculation using CVSS, EPSS, KEV status, asset criticality, and internet exposure.',
-    result: 'The backend returns scores and priorities, and marks assessments incomplete when CVSS or EPSS data is missing.',
+    how: 'Load stored backend assessments or explicitly request a calculation using the existing findings.',
+    result: 'The backend returns scores and priorities, and marks assessments incomplete when CVSS or EPSS data is missing. The frontend does not calculate authoritative risk.',
   },
   {
     title: 'Optimize Remediation',
@@ -48,8 +48,8 @@ const steps = [
     to: '/optimization',
     destination: 'Open Optimization',
     what: 'Select remediation actions that fit available resource constraints.',
-    how: 'Set a plan name, engineer-hour availability, budget, and downtime limit, then run optimization on the action IDs supplied by the page.',
-    result: 'The backend saves an optimized plan and returns selected actions with estimated effort, cost, downtime, and risk reduction.',
+    how: 'Supply action IDs and resource limits verified from backend data. No action or resource-capacity catalog endpoint is available in the frontend.',
+    result: 'The backend saves a plan only when valid candidate actions and constraints are supplied; the frontend does not invent these values.',
   },
   {
     title: 'Manage Remediation',
@@ -58,8 +58,8 @@ const steps = [
     destination: 'Open Remediation Plans',
     tasksTo: '/remediation-tasks',
     what: 'Review the plan and draft tasks produced by optimization.',
-    how: 'Use Remediation Plans and Remediation Tasks to inspect available actions, assignments, and statuses.',
-    result: 'The optimizer creates a saved plan and draft tasks. The live frontend lists are not yet wired to retrieve these records; list data is available only in demonstration mode.',
+    how: 'Retrieve a plan by plan ID and tasks by task ID, plan ID, or assigned team. Update task status through the backend endpoint.',
+    result: 'The backend does not expose plan or task list endpoints. ServiceNow submission is not exposed through a frontend API route.',
   },
   {
     title: 'Verify Fixes',
@@ -67,8 +67,8 @@ const steps = [
     to: '/verification',
     destination: 'Open Verification',
     what: 'Record whether remediation was successful using submitted evidence.',
-    how: 'When a remediation task is available, choose a result, enter an evidence reference and verifier, add optional notes, and submit.',
-    result: 'The backend saves the verification record and updates task status for passed or failed results. The live frontend cannot currently load tasks, and VulnShield does not run a rescan.',
+    how: 'Enter an existing remediation task ID, load its history, then submit a result with an evidence reference and verifier.',
+    result: 'The backend records evidence and updates task status for passed or failed results. No rescan runs, and the frontend does not attach a finding ID or automatically resolve findings.',
   },
 ];
 
